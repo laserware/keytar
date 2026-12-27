@@ -121,30 +121,16 @@ export function isChordPressed(
 }
 
 function validateCmdOrCtrl(chords: Chord[]): void {
-  let cmdCount = 0;
-  let ctrlCount = 0;
-  let cmdOrCtrlCount = 0;
-
   for (const chord of chords) {
-    if (hasTokenInChord(chord, Modifier.CmdOrCtrl)) {
-      cmdOrCtrlCount++;
+    if (!hasTokenInChord(chord, Modifier.CmdOrCtrl)) {
+      continue;
     }
 
     if (hasTokenInChord(chord, Modifier.Ctrl)) {
-      ctrlCount++;
-    }
-
-    if (hasTokenInChord(chord, Modifier.Cmd)) {
-      cmdCount++;
-    }
-  }
-
-  if (cmdOrCtrlCount !== 0) {
-    if (ctrlCount !== 0) {
       throw new KeytarError("Cannot use CmdOrCtrl and Ctrl in the same chord.");
     }
 
-    if (cmdCount !== 0) {
+    if (hasTokenInChord(chord, Modifier.Cmd)) {
       throw new KeytarError("Cannot use CmdOrCtrl and Cmd in the same chord.");
     }
   }

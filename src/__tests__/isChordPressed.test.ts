@@ -191,6 +191,25 @@ describe("the isChordPressed function", () => {
   });
 
   describe("when checking for CmdOrCtrl", () => {
+    it("allows Ctrl and Cmd in separate alternatives", () => {
+      const event = new KeyboardEvent("keydown", { key: "b", ctrlKey: true });
+      const shortcut = Modifier.CmdOrCtrl | Key.LetterA;
+      const ctrlB = Modifier.Ctrl | Key.LetterB;
+      const cmdB = Modifier.Cmd | Key.LetterB;
+
+      expect(isChordPressed(event, shortcut, ctrlB)).toBe(true);
+      expect(isChordPressed(event, cmdB, shortcut)).toBe(false);
+    });
+
+    it("rejects a conflicting alternative even after a match", () => {
+      const event = new KeyboardEvent("keydown", { key: "a" });
+      const invalid = Modifier.CmdOrCtrl | Modifier.Cmd | Key.LetterB;
+
+      expect(() => isChordPressed(event, Key.LetterA, invalid)).toThrowError(
+        /Cannot use CmdOrCtrl and Cmd/,
+      );
+    });
+
     it("throws an error when specifying CmdOrCtrl and Cmd", () => {
       // biome-ignore format: Ignore
       const event = new KeyboardEvent("keydown", { altKey: false, ctrlKey: true, metaKey: true, shiftKey: false });
